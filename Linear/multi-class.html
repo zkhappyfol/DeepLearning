@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>多类别线性分类器 ("一对多")</title>
+<style>
+    .container {
+        font-family: sans-serif;
+        text-align: center;
+        border: 1px solid #ccc;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 600px;
+        margin: auto;
+    }
+    svg {
+        border: 1px solid #ddd;
+        background-color: #f9f9f9;
+    }
+    .axis-label {
+        font-size: 14px;
+        font-weight: bold;
+    }
+    .legend-text {
+        font-size: 12px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h3>图二：多类别线性分类器 ("一对多"策略)</h3>
+    <svg width="500" height="400" viewBox="0 0 500 400">
+        <polygon points="50,350 50,50 250,50 275,200 50,350" fill="#3498db" opacity="0.2"/>
+        <polygon points="50,350 450,350 450,250 275,200 50,350" fill="#f1c40f" opacity="0.2"/>
+        <polygon points="450,350 450,50 250,50 275,200 450,350" fill="#2ecc71" opacity="0.2"/>
+        
+        <line x1="50" y1="350" x2="450" y2="350" stroke="black" stroke-width="2"/>
+        <line x1="50" y1="50" x2="50" y2="350" stroke="black" stroke-width="2"/>
+        <text x="250" y="380" text-anchor="middle" class="axis-label">特征 1</text>
+        <text x="15" y="200" transform="rotate(-90, 15, 200)" text-anchor="middle" class="axis-label">特征 2</text>
+        
+        <line x1="60" y1="200" x2="300" y2="50" stroke="#3498db" stroke-width="2" stroke-dasharray="4,4" />
+        <line x1="200" y1="340" x2="450" y2="280" stroke="#f1c40f" stroke-width="2" stroke-dasharray="4,4" />
+        <line x1="440" y1="60" x2="300" y2="330" stroke="#2ecc71" stroke-width="2" stroke-dasharray="4,4" />
+
+        <circle cx="100" cy="150" r="5" fill="#3498db"/>
+        <circle cx="120" cy="100" r="5" fill="#3498db"/>
+        <circle cx="150" cy="180" r="5" fill="#3498db"/>
+        <circle cx="80" cy="120" r="5" fill="#3498db"/>
+
+        <circle cx="200" cy="300" r="5" fill="#f1c40f"/>
+        <circle cx="250" cy="280" r="5" fill="#f1c40f"/>
+        <circle cx="300" cy="320" r="5" fill="#f1c40f"/>
+        <circle cx="150" cy="310" r="5" fill="#f1c40f"/>
+
+        <circle cx="400" cy="150" r="5" fill="#2ecc71"/>
+        <circle cx="380" cy="100" r="5" fill="#2ecc71"/>
+        <circle cx="420" cy="200" r="5" fill="#2ecc71"/>
+        <circle cx="350" cy="120" r="5" fill="#2ecc71"/>
+        
+        <rect x="20" y="20" width="15" height="15" fill="#3498db" opacity="0.5"/>
+        <text x="40" y="33" class="legend-text">类别1决策区域</text>
+        <rect x="150" y="20" width="15" height="15" fill="#f1c40f" opacity="0.5"/>
+        <text x="170" y="33" class="legend-text">类别2决策区域</text>
+        <rect x="280" y="20" width="15" height="15" fill="#2ecc71" opacity="0.5"/>
+        <text x="300" y="33" class="legend-text">类别3决策区域</text>
+    </svg>
+    <p><b>解释：</b>这张图精确地展示了“一对多”策略如何解决三分类问题。
+    <ul>
+        <li>我们有三个类别的数据点：蓝色、橙色和绿色。</li>
+        <li><b>三条虚线</b>分别代表了三个独立的二元分类器：(1) 蓝色 vs 其他, (2) 橙色 vs 其他, (3) 绿色 vs 其他。每个分类器都试图将自己的类别与另外两个分开。</li>
+        <li>这三个分类器共同作用，将整个空间划分成了**三个决策区域**（用不同颜色的半透明背景表示）。一个新样本落入哪个颜色的区域，就会被预测为哪个类别。</li>
+        <li>最终的**决策边界**是这些彩色区域的交界处，它们是由多条直线段组成的，确保了每个类别都有自己专属的区域。</li>
+    </ul>
+    </p>
+</div>
+
+</body>
+</html>

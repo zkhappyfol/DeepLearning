@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>神经网络“玻璃盒”：一步一图的可视化 (含验证)</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f4f7f9; }
+        .container { max-width: 900px; margin: 20px auto; padding: 20px; background-color: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .step { margin-bottom: 40px; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; }
+        .diagram-container { text-align: center; margin-bottom: 20px; }
+        .calc { font-family: "Courier New", Courier, monospace; background-color: #ecf0f1; padding: 15px; border-radius: 5px; white-space: pre-wrap; font-size: 14px; }
+        .formula { color: #2980b9; font-weight: bold; }
+        .result { color: #c0392b; font-weight: bold; }
+        .param { color: #8e44ad; font-weight: bold; }
+        .input { color: #16a085; font-weight: bold; }
+        .gradient { color: #d35400; font-weight: bold; }
+        .update { color: #27ae60; font-weight: bold; }
+        .highlight-text { background-color: #f1c40f; padding: 2px 5px; border-radius: 3px; }
+
+        /* SVG 样式 */
+        .node { fill: #ecf0f1; stroke: #bdc3c7; stroke-width: 2; }
+        .node-text { font-size: 14px; font-weight: bold; text-anchor: middle; }
+        .weight-text { font-size: 12px; font-style: italic; text-anchor: middle; fill: #7f8c8d; }
+        .line { stroke: #bdc3c7; stroke-width: 1; }
+        
+        /* 高亮样式 */
+        .active-line { stroke: #3498db; stroke-width: 4; transition: all 0.5s; }
+        .active-node { fill: #3498db; stroke: #2980b9; }
+        .grad-line { stroke: #e74c3c; stroke-width: 4; stroke-dasharray: 5,5; transition: all 0.5s; }
+        .grad-node { fill: #e74c3c; stroke: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>神经网络“玻璃盒”：一步一图的可视化 (含验证)</h1>
+    <p>我们来完整地、一步步地走完一个迷你神经网络（2-2-1结构）的学习过程。我们将亲眼看到数据是如何向前流动，以及误差是如何向后传播的。</p>
+
+    <div class="step">
+        <h2>第 0 步：创世之初 (参数初始化)</h2>
+        <div class="diagram-container">
+            <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><text x="200" y="95" class="weight-text">w1</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line"/><text x="200" y="145" class="weight-text">w2</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line"/><text x="200" y="165" class="weight-text">w3</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line"/><text x="200" y="215" class="weight-text">w4</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line"/><text x="400" y="120" class="weight-text">w5</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line"/><text x="400" y="180" class="weight-text">w6</text>
+            </svg>
+        </div>
+        <div class="calc">
+<b>输入数据:</b> <span class="input">x = [2, 3]</span>,  <b>真实目标:</b> <span class="input">y_true = 1</span>
+<b>学习率:</b> <span class="param">alpha = 0.1</span>
+
+<b>隐藏层参数:</b>
+w1=<span class="param">0.1</span>, w2=<span class="param">0.2</span>, w3=<span class="param">0.3</span>, w4=<span class="param">0.4</span>
+b1=<span class="param">0.5</span>, b2=<span class="param">0.6</span>
+
+<b>输出层参数:</b>
+w5=<span class="param">0.7</span>, w6=<span class="param">0.8</span>, b3=<span class="param">0.9</span>
+        </div>
+    </div>
+    
+    <div class="step">
+        <h2>第一幕: 前向传播 (1) - 计算隐藏层</h2>
+        <h3><span class="highlight-text">计算 h1</span></h3>
+        <div class="diagram-container">
+            <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node active-node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node active-node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node active-node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line active-line"/><text x="200" y="95" class="weight-text">w1</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line active-line"/><text x="200" y="145" class="weight-text">w2</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line"/><text x="200" y="165" class="weight-text">w3</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line"/><text x="200" y="215" class="weight-text">w4</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line"/><text x="400" y="120" class="weight-text">w5</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line"/><text x="400" y="180" class="weight-text">w6</text>
+            </svg>
+        </div>
+        <div class="calc">
+<span class="formula">z_h1 = (w1 * x1) + (w2 * x2) + b1</span>
+     = (0.1 * 2) + (0.2 * 3) + 0.5 = <span class="result">1.3</span>
+<span class="formula">a_h1 = sigmoid(z_h1)</span> = sigmoid(1.3) = <span class="result">0.786</span>
+        </div>
+        <h3><span class="highlight-text">计算 h2</span></h3>
+         <div class="calc">
+<span class="formula">z_h2 = (w3 * x1) + (w4 * x2) + b2</span>
+     = (0.3 * 2) + (0.4 * 3) + 0.6 = <span class="result">2.4</span>
+<span class="formula">a_h2 = sigmoid(z_h2)</span> = sigmoid(2.4) = <span class="result">0.917</span>
+        </div>
+    </div>
+    
+    <div class="step">
+        <h2>第一幕: 前向传播 (2) - 计算输出层</h2>
+        <div class="diagram-container">
+            <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node active-node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node active-node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node active-node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><text x="200" y="95" class="weight-text">w1</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line"/><text x="200" y="145" class="weight-text">w2</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line"/><text x="200" y="165" class="weight-text">w3</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line"/><text x="200" y="215" class="weight-text">w4</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line active-line"/><text x="400" y="120" class="weight-text">w5</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line active-line"/><text x="400" y="180" class="weight-text">w6</text>
+            </svg>
+        </div>
+        <div class="calc">
+<span class="formula">y_pred = (w5 * a_h1) + (w6 * a_h2) + b3</span>
+       = (0.7 * 0.786) + (0.8 * 0.917) + 0.9
+       = 0.5502 + 0.7336 + 0.9 = <span class="result">2.1838</span>
+        </div>
+    </div>
+    
+    <div class="step">
+        <h2>第一幕: 前向传播 (3) - 计算损失</h2>
+        <p>比较我们的 <span class="result">预测值 (2.1838)</span> 与 <span class="input">真实值 (1)</span>，计算模型的“海拔高度”。</p>
+        <div class="calc">
+<span class="formula">Loss = 1/2 * (y_true - y_pred)²</span>
+     = 1/2 * (1 - 2.1838)² = 1/2 * (-1.1838)²
+     = <span class="result">0.7007</span>
+        </div>
+        <p><b>结论：</b>当前损失为 0.7007。现在，我们需要反向传播这个误差，告诉每个参数如何调整。</p>
+    </div>
+    
+    <div class="step">
+        <h2>第二幕: 反向传播 (1) - “追责”到输出层</h2>
+        <div class="diagram-container">
+             <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node grad-node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node grad-node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node grad-node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><text x="200" y="95" class="weight-text">w1</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line"/><text x="200" y="145" class="weight-text">w2</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line"/><text x="200" y="165" class="weight-text">w3</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line"/><text x="200" y="215" class="weight-text">w4</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line grad-line"/><text x="400" y="120" class="weight-text">w5</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line grad-line"/><text x="400" y="180" class="weight-text">w6</text>
+            </svg>
+        </div>
+        <p>我们从最终损失开始，沿着箭头<span class="gradient">红色虚线</span>反向计算梯度（责任）。</p>
+        <div class="calc">
+<b>首先计算初始“责任” (dL/dy_pred):</b>
+<span class="formula">dL/dy_pred</span> = y_pred - y_true = 2.1838 - 1 = <span class="gradient">1.1838</span>
+
+<b>然后将责任分配给 w5, w6, b3:</b>
+<span class="formula">dL/dw5</span> = (dL/dy_pred) * a_h1 = 1.1838 * 0.786 = <span class="gradient">0.930</span>
+<span class="formula">dL/dw6</span> = (dL/dy_pred) * a_h2 = 1.1838 * 0.917 = <span class="gradient">1.085</span>
+<span class="formula">dL/db3</span> = (dL/dy_pred) * 1 = <span class="gradient">1.1838</span>
+        </div>
+    </div>
+    
+    <div class="step">
+        <h2>第二幕: 反向传播 (2) - “追责”到隐藏层</h2>
+        <div class="diagram-container">
+             <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node grad-node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node grad-node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node grad-node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node grad-node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node grad-node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line grad-line"/><text x="200" y="95" class="weight-text">w1</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line grad-line"/><text x="200" y="145" class="weight-text">w2</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line grad-line"/><text x="200" y="165" class="weight-text">w3</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line grad-line"/><text x="200" y="215" class="weight-text">w4</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line grad-line"/><text x="400" y="120" class="weight-text">w5</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line grad-line"/><text x="400" y="180" class="weight-text">w6</text>
+            </svg>
+        </div>
+        <p>“责任”继续向前传播。隐藏层神经元 h1 和 h2 接到从输出层传来的“责任”，并继续向前分配。</p>
+        <div class="calc">
+<b>计算 h1 和 h2 接到的“责任”:</b>
+<span class="formula">dL/da_h1</span> = (dL/dy_pred) * w5 = 1.1838 * 0.7 = <span class="gradient">0.8287</span>
+<span class="formula">dL/da_h2</span> = (dL/dy_pred) * w6 = 1.1838 * 0.8 = <span class="gradient">0.9470</span>
+
+<b>利用 h1 的责任，计算 w1, w2, b1 的梯度 (Sigmoid导数 = output * (1-output)):</b>
+<span class="formula">dL/dw1</span> = (dL/da_h1) * (a_h1*(1-a_h1)) * x1 = 0.8287 * (0.786*0.214) * 2 = <span class="gradient">0.278</span>
+<span class="formula">dL/dw2</span> = (dL/da_h1) * (a_h1*(1-a_h1)) * x2 = 0.8287 * (0.786*0.214) * 3 = <span class="gradient">0.417</span>
+<span class="formula">dL/db1</span> = (dL/da_h1) * (a_h1*(1-a_h1)) * 1 = 0.8287 * (0.786*0.214) * 1 = <span class="gradient">0.139</span>
+
+<b>利用 h2 的责任，计算 w3, w4, b2 的梯度:</b>
+<span class="formula">dL/dw3</span> = (dL/da_h2) * (a_h2*(1-a_h2)) * x1 = 0.9470 * (0.917*0.083) * 2 = <span class="gradient">0.144</span>
+<span class="formula">dL/dw4</span> = (dL/da_h2) * (a_h2*(1-a_h2)) * x2 = 0.9470 * (0.917*0.083) * 3 = <span class="gradient">0.216</span>
+<span class="formula">dL/db2</span> = (dL/da_h2) * (a_h2*(1-a_h2)) * 1 = 0.9470 * (0.917*0.083) * 1 = <span class="gradient">0.072</span>
+        </div>
+    </div>
+    
+    <div class="step">
+        <h2>第三幕: 参数更新 - 吸取教训</h2>
+        <p>我们已经为每个参数都计算出了梯度（下山方向）。现在，我们沿着这个方向迈出一小步（由学习率 alpha 控制）。</p>
+        <div class="calc">
+<b>更新公式: </b> <span class="formula">新参数 = 旧参数 - 学习率 * 梯度</span>
+
+w1_new = 0.1 - 0.1 * 0.278 = <span class="update">0.0722</span>
+w2_new = 0.2 - 0.1 * 0.417 = <span class="update">0.1583</span>
+w3_new = 0.3 - 0.1 * 0.144 = <span class="update">0.2856</span>
+w4_new = 0.4 - 0.1 * 0.216 = <span class="update">0.3784</span>
+b1_new = 0.5 - 0.1 * 0.139 = <span class="update">0.4861</span>
+b2_new = 0.6 - 0.1 * 0.072 = <span class="update">0.5928</span>
+w5_new = 0.7 - 0.1 * 0.930 = <span class="update">0.6070</span>
+w6_new = 0.8 - 0.1 * 1.085 = <span class="update">0.6915</span>
+b3_new = 0.9 - 0.1 * 1.1838 = <span class="update">0.7816</span>
+        </div>
+        <p><b>迭代完成！</b>现在，网络内部的参数都变成了这些<span class="update">绿色</span>的新值。在下一次迭代中，它将用这套新参数进行前向传播，计算出的损失将会比 0.7007 更低。这个过程重复成千上万次，模型就学会了。</p>
+    </div>
+
+</div>
+<div class="container">
+    <div class="step" style="border-color: #27ae60; border-width: 2px;">
+        <h2>第四幕: 验证与收获 - 用新参数再算一次</h2>
+        <p>现在，我们使用第三幕更新后的<span class="update">绿色</span>新参数，重新进行一次完整的前向传播，看看我们的“学习”是否真的取得了进步。</p>
+        
+        <div class="calc">
+<b>使用的输入数据:</b> <span class="input">x = [2, 3]</span> (保持不变)
+<b>使用的真实目标:</b> <span class="input">y_true = 1</span> (保持不变)
+
+<b>使用的新参数 (Updated Parameters):</b>
+w1=<span class="update">0.0722</span>, w2=<span class="update">0.1583</span>, w3=<span class="update">0.2856</span>, w4=<span class="update">0.3784</span>
+b1=<span class="update">0.4861</span>, b2=<span class="update">0.5928</span>
+w5=<span class="update">0.6070</span>, w6=<span class="update">0.6915</span>, b3=<span class="update">0.7816</span>
+        </div>
+
+        <h3><span class="highlight-text">1. 重新计算隐藏层</span></h3>
+        <div class="calc">
+<span class="formula">z_h1_new = (w1_new * x1) + (w2_new * x2) + b1_new</span>
+         = (0.0722 * 2) + (0.1583 * 3) + 0.4861 = 1.1054
+<span class="formula">a_h1_new = sigmoid(1.1054)</span> = <span class="result">0.751</span>
+
+<span class="formula">z_h2_new = (w3_new * x1) + (w4_new * x2) + b2_new</span>
+         = (0.2856 * 2) + (0.3784 * 3) + 0.5928 = 2.2992
+<span class="formula">a_h2_new = sigmoid(2.2992)</span> = <span class="result">0.909</span>
+        </div>
+        
+        <h3><span class="highlight-text">2. 重新计算输出层</span></h3>
+        <div class="calc">
+<span class="formula">y_pred_new = (w5_new * a_h1_new) + (w6_new * a_h2_new) + b3_new</span>
+           = (0.6070 * 0.751) + (0.6915 * 0.909) + 0.7816
+           = 0.4559 + 0.6286 + 0.7816 = <span class="result">1.8661</span>
+        </div>
+        
+        <h3><span class="highlight-text">3. 重新计算损失</span></h3>
+        <div class="calc">
+<span class="formula">Loss_new = 1/2 * (y_true - y_pred_new)²</span>
+         = 1/2 * (1 - 1.8661)² = 1/2 * (-0.8661)²
+         = <span class="result">0.375</span>
+        </div>
+        
+        <hr>
+        <div class="comparison">
+            <p><b>旧损失 (Old Loss):</b> <span class="result" style="font-size:1.5em; text-decoration: line-through;">0.7007</span></p>
+            <p><b>新损失 (New Loss):</b> <span class="update" style="font-size:1.5em;">0.3750</span></p>
+            <h3>结论：损失显著下降！</h3>
+        </div>
+        <p><b>太棒了！</b>正如所料，仅仅经过一轮学习，我们模型的损失值就从 <b>0.7007</b> 显著下降到了 <b>0.3750</b>！这清晰地证明了我们的反向传播计算是正确的，它成功地引导参数朝着“山谷”的正确方向迈出了一小步。</p>
+        <p><code>fit()</code> 函数要做的，就是把这个**“前向计算→反向传播→更新参数”**的过程，在整个数据集上重复成千上万次，直到损失降到尽可能低为止。</p>
+    </div>
+</div>
+</body>
+</html>

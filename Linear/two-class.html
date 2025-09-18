@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>二分类线性分类器</title>
+<style>
+    .container {
+        font-family: sans-serif;
+        text-align: center;
+        border: 1px solid #ccc;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 600px;
+        margin: auto;
+    }
+    svg {
+        border: 1px solid #ddd;
+        background-color: #f9f9f9;
+    }
+    .axis-label {
+        font-size: 14px;
+        font-weight: bold;
+    }
+    .legend-text {
+        font-size: 12px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h3>图一：二分类线性分类器</h3>
+    <svg width="500" height="400" viewBox="0 0 500 400">
+        <line x1="50" y1="350" x2="450" y2="350" stroke="black" stroke-width="2"/>
+        <line x1="50" y1="50" x2="50" y2="350" stroke="black" stroke-width="2"/>
+        <text x="250" y="380" text-anchor="middle" class="axis-label">特征 1</text>
+        <text x="15" y="200" transform="rotate(-90, 15, 200)" text-anchor="middle" class="axis-label">特征 2</text>
+
+        <circle cx="100" cy="300" r="5" fill="#3498db"/>
+        <circle cx="120" cy="280" r="5" fill="#3498db"/>
+        <circle cx="150" cy="290" r="5" fill="#3498db"/>
+        <circle cx="180" cy="250" r="5" fill="#3498db"/>
+        <circle cx="200" cy="260" r="5" fill="#3498db"/>
+        <circle cx="220" cy="220" r="5" fill="#3498db"/>
+        <circle cx="140" cy="240" r="5" fill="#3498db"/>
+        <circle cx="250" cy="230" r="5" fill="#3498db"/>
+
+        <polygon points="300,200 295,210 305,210" fill="#e74c3c"/>
+        <polygon points="320,180 315,190 325,190" fill="#e74c3c"/>
+        <polygon points="350,190 345,200 355,200" fill="#e74c3c"/>
+        <polygon points="380,150 375,160 385,160" fill="#e74c3c"/>
+        <polygon points="400,160 395,170 405,170" fill="#e74c3c"/>
+        <polygon points="420,120 415,130 425,130" fill="#e74c3c"/>
+        <polygon points="340,140 335,150 345,150" fill="#e74c3c"/>
+        <polygon points="280,160 275,170 285,170" fill="#e74c3c"/>
+
+        <line x1="80" y1="360" x2="440" y2="80" stroke="green" stroke-width="3" />
+
+        <line x1="280" y1="350" x2="280" y2="50" stroke="orange" stroke-width="3" stroke-dasharray="5,5"/>
+
+        <circle cx="400" cy="30" r="5" fill="#3498db"/>
+        <text x="410" y="35" class="legend-text">类别 1</text>
+        <polygon points="400,50 395,60 405,60" fill="#e74c3c"/>
+        <text x="410" y="58" class="legend-text">类别 2</text>
+        <line x1="395" y1="75" x2="405" y2="75" stroke="green" stroke-width="3"/>
+        <text x="410" y="78" class="legend-text">好的分类器</text>
+        <line x1="395" y1="95" x2="405" y2="95" stroke="orange" stroke-width="3" stroke-dasharray="3,3"/>
+        <text x="410" y="98" class="legend-text">差的分类器</text>
+    </svg>
+    <p><b>解释：</b>这张图展示了一个理想的二分类场景。我们的目标是找到一条直线来区分蓝色圆点和红色三角形。
+    <ul>
+        <li><b>绿色的实线</b>是一个优秀的线性分类器。它成功地将两类数据清晰地划分在了线的两侧，只有极少数点可能被分错。</li>
+        <li><b>橙色的虚线</b>则是一个糟糕的分类器。它穿过了数据点的密集区域，导致了大量的分类错误。</li>
+    </ul>
+    线性分类器的学习过程，就是寻找最优的参数 W 和 b，来定义出这条“绿色实线”的过程。
+    </p>
+</div>
+
+</body>
+</html>

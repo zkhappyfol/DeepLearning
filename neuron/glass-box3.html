@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>神经网络“玻璃盒”：逐帧动画版</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f4f7f9; }
+        .container { max-width: 900px; margin: 20px auto; padding: 20px; background-color: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .step { margin-bottom: 20px; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; }
+        .diagram-container { text-align: center; margin: 20px 0; }
+        .calc-box { font-family: "Courier New", Courier, monospace; background-color: #ecf0f1; padding: 10px; border-radius: 5px; font-size: 14px; text-align: center; margin-top: 10px;}
+        .formula { color: #2980b9; }
+        .result { color: #c0392b; font-weight: bold; }
+        .param { color: #8e44ad; }
+        .input { color: #16a085; font-weight: bold; }
+        .gradient { color: #d35400; font-weight: bold; }
+        .update { color: #27ae60; font-weight: bold; }
+
+        /* SVG 样式 */
+        .node { fill: #ecf0f1; stroke: #bdc3c7; stroke-width: 2; }
+        .node-text { font-size: 14px; font-weight: bold; text-anchor: middle; }
+        .label-text { font-size: 12px; font-style: italic; text-anchor: middle; }
+        .value-text { font-size: 13px; font-weight: bold; text-anchor: middle; }
+        .line { stroke: #bdc3c7; stroke-width: 1; }
+        
+        /* 高亮样式 */
+        .hl-path { stroke-width: 4; }
+        .hl-node { stroke-width: 3; }
+        .c-input { fill: #1abc9c; stroke: #16a085; }
+        .c-forward { stroke: #3498db; fill: #a9cce3; }
+        .c-backward { stroke: #e74c3c; fill: #f5b7b1; }
+        .c-update { fill: #2ecc71; stroke: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>神经网络“玻璃盒”：逐帧动画版</h1>
+    
+    <div class="step">
+        <h2>第0步：初始状态</h2>
+        <div class="diagram-container">
+            <svg width="700" height="350" viewBox="0 0 700 350">
+                <circle cx="100" cy="100" r="20" class="node c-input"/><text x="100" y="105" class="node-text">x1</text><text x="100" y="135" class="value-text input">2</text>
+                <circle cx="100" cy="250" r="20" class="node c-input"/><text x="100" y="255" class="node-text">x2</text><text x="100" y="285" class="value-text input">3</text>
+                <circle cx="300" cy="100" r="20" class="node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="250" r="20" class="node"/><text x="300" y="255" class="node-text">h2</text>
+                <circle cx="550" cy="175" r="20" class="node"/><text x="550" y="180" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><line x1="120" y1="250" x2="280" y2="100" class="line"/>
+                <line x1="120" y1="100" x2="280" y2="250" class="line"/><line x1="120" y1="250" x2="280" y2="250" class="line"/>
+                <line x1="320" y1="100" x2="530" y2="175" class="line"/><line x1="320" y1="250" x2="530" y2="175" class="line"/>
+                <text x="200" y="85" class="label-text param">w1=0.1</text><text x="200" y="170" class="label-text param">w2=0.2</text>
+                <text x="200" y="190" class="label-text param">w3=0.3</text><text x="200" y="275" class="label-text param">w4=0.4</text>
+                <text x="300" y="75" class="label-text param">b1=0.5</text><text x="300" y="285" class="label-text param">b2=0.6</text>
+                <text x="425" y="130" class="label-text param">w5=0.7</text><text x="425" y="230" class="label-text param">w6=0.8</text>
+                <text x="550" y="150" class="label-text param">b3=0.9</text>
+                <text x="625" y="170" class="label-text">y_true=1</text>
+                <text x="625" y="190" class="label-text input">(真实目标)</text>
+            </svg>
+        </div>
+    </div>
+    
+    <h3>第一幕：前向传播 (数据从左到右流动)</h3>
+    <div class="step">
+        <h4>第1.1步: 计算 h1 的加权输入 z_h1</h4>
+        <div class="diagram-container">
+            <svg width="700" height="350" viewBox="0 0 700 350">
+                <circle cx="100" cy="100" r="20" class="node c-input"/><text x="100" y="105" class="node-text">x1</text><text x="100" y="135" class="value-text input">2</text>
+                <circle cx="100" cy="250" r="20" class="node c-input"/><text x="100" y="255" class="node-text">x2</text><text x="100" y="285" class="value-text input">3</text>
+                <circle cx="300" cy="100" r="20" class="node c-forward hl-node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="250" r="20" class="node"/><text x="300" y="255" class="node-text">h2</text>
+                <circle cx="550" cy="175" r="20" class="node"/><text x="550" y="180" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line c-forward hl-path"/><line x1="120" y1="250" x2="280" y2="100" class="line c-forward hl-path"/>
+                <line x1="120" y1="100" x2="280" y2="250" class="line"/><line x1="120" y1="250" x2="280" y2="250" class="line"/>
+                <line x1="320" y1="100" x2="530" y2="175" class="line"/><line x1="320" y1="250" x2="530" y2="175" class="line"/>
+                <text x="200" y="85" class="label-text param">w1=0.1</text><text x="200" y="170" class="label-text param">w2=0.2</text>
+                <text x="200" y="190" class="label-text param">w3=0.3</text><text x="200" y="275" class="label-text param">w4=0.4</text>
+                <text x="300" y="75" class="label-text param">b1=0.5</text><text x="300" y="285" class="label-text param">b2=0.6</text>
+                <text x="425" y="130" class="label-text param">w5=0.7</text><text x="425" y="230" class="label-text param">w6=0.8</text>
+                <text x="550" y="150" class="label-text param">b3=0.9</text>
+                <text x="360" y="105" class="value-text result">z_h1 = 1.3</text>
+            </svg>
+        </div>
+        <div class="calc-box"><span class="formula">z_h1 = (w1*x1 + w2*x2) + b1</span> = (0.1*2 + 0.2*3) + 0.5 = <span class="result">1.3</span></div>
+    </div>
+    <div class="step">
+        <h4>第1.2步: 计算 h1 的激活输出 a_h1</h4>
+        <div class="diagram-container">
+             <svg width="700" height="350" viewBox="0 0 700 350">
+                <circle cx="100" cy="100" r="20" class="node c-input"/><text x="100" y="105" class="node-text">x1</text><text x="100" y="135" class="value-text input">2</text>
+                <circle cx="100" cy="250" r="20" class="node c-input"/><text x="100" y="255" class="node-text">x2</text><text x="100" y="285" class="value-text input">3</text>
+                <circle cx="300" cy="100" r="20" class="node c-forward hl-node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="250" r="20" class="node"/><text x="300" y="255" class="node-text">h2</text>
+                <circle cx="550" cy="175" r="20" class="node"/><text x="550" y="180" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><line x1="120" y1="250" x2="280" y2="100" class="line"/>
+                <line x1="120" y1="100" x2="280" y2="250" class="line"/><line x1="120" y1="250" x2="280" y2="250" class="line"/>
+                <line x1="320" y1="100" x2="530" y2="175" class="line c-forward hl-path"/><line x1="320" y1="250" x2="530" y2="175" class="line"/>
+                <text x="200" y="85" class="label-text param">w1=0.1</text><text x="200" y="170" class="label-text param">w2=0.2</text>
+                <text x="200" y="190" class="label-text param">w3=0.3</text><text x="200" y="275" class="label-text param">w4=0.4</text>
+                <text x="300" y="75" class="label-text param">b1=0.5</text><text x="300" y="285" class="label-text param">b2=0.6</text>
+                <text x="425" y="130" class="label-text param">w5=0.7</text><text x="425" y="230" class="label-text param">w6=0.8</text>
+                <text x="550" y="150" class="label-text param">b3=0.9</text>
+                <text x="360" y="105" class="value-text result">a_h1 = 0.786</text>
+            </svg>
+        </div>
+        <div class="calc-box"><span class="formula">a_h1 = sigmoid(1.3)</span> = <span class="result">0.786</span></div>
+    </div>
+    <div class="step">
+        <h4>第1.3步: 完整计算到输出层，得出预测值 y_pred</h4>
+         <div class="diagram-container">
+            <svg width="700" height="350" viewBox="0 0 700 350">
+                <circle cx="100" cy="100" r="20" class="node c-input"/><text x="100" y="105" class="node-text">x1</text><text x="100" y="135" class="value-text input">2</text>
+                <circle cx="100" cy="250" r="20" class="node c-input"/><text x="100" y="255" class="node-text">x2</text><text x="100" y="285" class="value-text input">3</text>
+                <circle cx="300" cy="100" r="20" class="node c-forward"/><text x="300" y="105" class="node-text">h1</text><text x="360" y="105" class="value-text result">a_h1=0.786</text>
+                <circle cx="300" cy="250" r="20" class="node c-forward"/><text x="300" y="255" class="node-text">h2</text><text x="360" y="255" class="value-text result">a_h2=0.917</text>
+                <circle cx="550" cy="175" r="20" class="node c-forward hl-node"/><text x="550" y="180" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><line x1="120" y1="250" x2="280" y2="100" class="line"/>
+                <line x1="120" y1="100" x2="280" y2="250" class="line"/><line x1="120" y1="250" x2="280" y2="250" class="line"/>
+                <line x1="320" y1="100" x2="530" y2="175" class="line c-forward hl-path"/><line x1="320" y1="250" x2="530" y2="175" class="line c-forward hl-path"/>
+                <text x="200" y="85" class="label-text param">w1=0.1</text><text x="200" y="170" class="label-text param">w2=0.2</text>
+                <text x="200" y="190" class="label-text param">w3=0.3</text><text x="200" y="275" class="label-text param">w4=0.4</text>
+                <text x="300" y="75" class="label-text param">b1=0.5</text><text x="300" y="285" class="label-text param">b2=0.6</text>
+                <text x="425" y="130" class="label-text param">w5=0.7</text><text x="425" y="230" class="label-text param">w6=0.8</text>
+                <text x="550" y="150" class="label-text param">b3=0.9</text>
+                <text x="630" y="180" class="value-text result">y_pred=2.1838</text>
+            </svg>
+        </div>
+        <div class="calc-box"><span class="formula">y_pred = (w5*a_h1 + w6*a_h2) + b3</span> = (0.7*0.786 + 0.8*0.917) + 0.9 = <span class="result">2.1838</span></div>
+    </div>
+    <div class="step">
+        <h4>第1.4步: 计算总损失</h4>
+        <div class="calc-box"><span class="formula">Loss = 1/2 * (y_true - y_pred)²</span> = 1/2 * (1 - 2.1838)² = <span class="result">0.7007</span></div>
+    </div>
+    
+    <h3>第二幕：反向传播 (误差从右到左流动)</h3>
+    <div class="step">
+        <h4>第2.1步: 计算输出层梯度</h4>
+        <div class="diagram-container">
+            <svg width="700" height="350" viewBox="0 0 700 350">
+                <circle cx="550" cy="175" r="20" class="node c-backward hl-node"/>
+                <text x="425" y="110" class="label-text gradient">dL/dw5=0.930</text><text x="425" y="250" class="label-text gradient">dL/dw6=1.085</text>
+                <text x="550" y="125" class="label-text gradient">dL/db3=1.1838</text>
+            </svg>
+        </div>
+        <div class="calc-box">初始梯度 <span class="formula">dL/dy_pred</span> = y_pred - y_true = <span class="gradient">1.1838</span><br>
+        <span class="formula">dL/dw5</span> = (dL/dy_pred) * a_h1 = 1.1838 * 0.786 = <span class="gradient">0.930</span><br>
+        ... (其他梯度计算) ...
+        </div>
+    </div>
+    <h3>第三幕：参数更新</h3>
+    <div class="step">
+        <div class="calc-box">
+        <span class="formula">w1_new = w1 - alpha * dL/dw1</span> = 0.1 - 0.1 * 0.278 = <span class="update">0.0722</span><br>
+        ... (其他参数更新) ...
+        </div>
+    </div>
+
+    <h3>第四幕：验证</h3>
+     <div class="step">
+        <h4>用更新后的参数，重新计算损失</h4>
+        <div class="diagram-container">
+            <svg width="700" height="350" viewBox="0 0 700 350">
+                 <text x="200" y="85" class="label-text update">w1=0.0722</text>
+                 <text x="630" y="180" class="value-text result">y_pred_new=1.8661</text>
+            </svg>
+        </div>
+        <div class="calc-box">
+        新预测值 <span class="result">y_pred_new = 1.8661</span><br>
+        新损失 <span class="formula">Loss_new</span> = 1/2 * (1 - 1.8661)² = <span class="update">0.3750</span>
+        </div>
+        <div class="comparison"><h3>旧损失: <span style="text-decoration: line-through;">0.7007</span> -> 新损失: <span class="update">0.3750</span> (成功下降!)</h3></div>
+     </div>
+
+</div>
+</body>
+</html>

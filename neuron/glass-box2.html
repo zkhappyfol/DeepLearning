@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>神经网络“玻璃盒”：最终图文并茂版</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f4f7f9; }
+        .container { max-width: 900px; margin: 20px auto; padding: 20px; background-color: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .step { margin-bottom: 40px; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; }
+        .diagram-container { text-align: center; margin-bottom: 20px; }
+        .calc { font-family: "Courier New", Courier, monospace; background-color: #ecf0f1; padding: 15px; border-radius: 5px; white-space: pre-wrap; font-size: 14px; }
+        .formula { color: #2980b9; font-weight: bold; }
+        .result { color: #c0392b; font-weight: bold; }
+        .param { color: #8e44ad; font-weight: bold; }
+        .input { color: #16a085; font-weight: bold; }
+        .gradient { color: #d35400; font-weight: bold; }
+        .update { color: #27ae60; font-weight: bold; }
+        .highlight-text { background-color: #f1c40f; padding: 2px 5px; border-radius: 3px; }
+        .comparison { text-align: center; font-size: 1.2em; }
+
+        /* SVG 样式 */
+        .node { fill: #ecf0f1; stroke: #bdc3c7; stroke-width: 2; }
+        .node-text { font-size: 14px; font-weight: bold; text-anchor: middle; }
+        .weight-text { font-size: 12px; font-style: italic; text-anchor: middle; fill: #7f8c8d; }
+        .update-text { font-size: 12px; font-style: italic; text-anchor: middle; fill: #27ae60; font-weight: bold;}
+        .line { stroke: #bdc3c7; stroke-width: 1; }
+        
+        /* 高亮样式 */
+        .active-line { stroke: #3498db; stroke-width: 4; transition: all 0.5s; }
+        .active-node { fill: #3498db; stroke: #2980b9; }
+        .grad-line { stroke: #e74c3c; stroke-width: 4; stroke-dasharray: 5,5; transition: all 0.5s; }
+        .grad-node { fill: #e74c3c; stroke: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>神经网络“玻璃盒”：最终图文并茂版</h1>
+    
+    <div class="step">
+        <h2>第 0 步：创世之初 (参数初始化)</h2>
+        <div class="diagram-container">
+            <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><text x="200" y="95" class="weight-text">w1=0.1</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line"/><text x="200" y="145" class="weight-text">w2=0.2</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line"/><text x="200" y="165" class="weight-text">w3=0.3</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line"/><text x="200" y="215" class="weight-text">w4=0.4</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line"/><text x="400" y="120" class="weight-text">w5=0.7</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line"/><text x="400" y="180" class="weight-text">w6=0.8</text>
+                <text x="300" y="75" class="weight-text">b1=0.5</text>
+                <text x="300" y="235" class="weight-text">b2=0.6</text>
+                <text x="500" y="125" class="weight-text">b3=0.9</text>
+            </svg>
+        </div>
+        <div class="calc">
+<b>输入数据:</b> <span class="input">x = [2, 3]</span>,  <b>真实目标:</b> <span class="input">y_true = 1</span>, <b>学习率:</b> <span class="param">alpha = 0.1</span>
+        </div>
+    </div>
+    
+    <div class="step" style="border-color: #27ae60; border-width: 2px;">
+        <h2>第四幕: 验证与收获 - 用新参数再算一次</h2>
+        <p>现在，我们使用第三幕更新后的<span class="update">绿色</span>新参数，重新进行一次完整的前向传播。请注意下图中所有的参数值都已更新。</p>
+        <div class="diagram-container">
+            <svg width="600" height="300" viewBox="0 0 600 300">
+                <circle cx="100" cy="100" r="20" class="node"/><text x="100" y="105" class="node-text">x1</text>
+                <circle cx="100" cy="200" r="20" class="node"/><text x="100" y="205" class="node-text">x2</text>
+                <circle cx="300" cy="100" r="20" class="node"/><text x="300" y="105" class="node-text">h1</text>
+                <circle cx="300" cy="200" r="20" class="node"/><text x="300" y="205" class="node-text">h2</text>
+                <circle cx="500" cy="150" r="20" class="node"/><text x="500" y="155" class="node-text">o1</text>
+                <line x1="120" y1="100" x2="280" y2="100" class="line"/><text x="200" y="95" class="update-text">w1=0.0722</text>
+                <line x1="120" y1="200" x2="280" y2="100" class="line"/><text x="200" y="145" class="update-text">w2=0.1583</text>
+                <line x1="120" y1="100" x2="280" y2="200" class="line"/><text x="200" y="165" class="update-text">w3=0.2856</text>
+                <line x1="120" y1="200" x2="280" y2="200" class="line"/><text x="200" y="215" class="update-text">w4=0.3784</text>
+                <line x1="320" y1="100" x2="480" y2="150" class="line"/><text x="400" y="120" class="update-text">w5=0.6070</text>
+                <line x1="320" y1="200" x2="480" y2="150" class="line"/><text x="400" y="180" class="update-text">w6=0.6915</text>
+                <text x="300" y="75" class="update-text">b1=0.4861</text>
+                <text x="300" y="235" class="update-text">b2=0.5928</text>
+                <text x="500" y="125" class="update-text">b3=0.7816</text>
+            </svg>
+        </div>
+        
+        <h3><span class="highlight-text">1. 重新计算隐藏层</span></h3>
+        <div class="calc">
+<span class="formula">z_h1_new = (0.0722 * 2) + (0.1583 * 3) + 0.4861</span> = 1.1054
+<span class="formula">a_h1_new = sigmoid(1.1054)</span> = <span class="result">0.751</span>
+
+<span class="formula">z_h2_new = (0.2856 * 2) + (0.3784 * 3) + 0.5928</span> = 2.2992
+<span class="formula">a_h2_new = sigmoid(2.2992)</span> = <span class="result">0.909</span>
+        </div>
+        
+        <h3><span class="highlight-text">2. 重新计算输出层</span></h3>
+        <div class="calc">
+<span class="formula">y_pred_new = (0.6070 * 0.751) + (0.6915 * 0.909) + 0.7816</span> = <span class="result">1.8661</span>
+        </div>
+        
+        <h3><span class="highlight-text">3. 重新计算损失</span></h3>
+        <div class="calc">
+<span class="formula">Loss_new = 1/2 * (1 - 1.8661)²</span> = <span class="result">0.3750</span>
+        </div>
+        
+        <hr>
+        <div class="comparison">
+            <p><b>旧损失 (Old Loss):</b> <span class="result" style="font-size:1.5em; text-decoration: line-through;">0.7007</span></p>
+            <p><b>新损失 (New Loss):</b> <span class="update" style="font-size:1.5em;">0.3750</span></p>
+            <h3>结论：损失显著下降！</h3>
+        </div>
+        <p>`fit()` 函数要做的，就是把这个**“前向计算→反向传播→更新参数”**的过程，在整个数据集上重复成千上万次，直到损失降到尽可能低为止。</p>
+    </div>
+</div>
+
+</body>
+</html>

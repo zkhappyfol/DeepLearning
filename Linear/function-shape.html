@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>凸函数 vs 非凸函数 (修正版)</title>
+<style>
+    .container { font-family: sans-serif; text-align: center; border: 1px solid #ccc; padding: 10px; border-radius: 8px; max-width: 800px; margin: auto; display: flex; justify-content: space-around; }
+    .plot { width: 45%; }
+    svg { border: 1px solid #ddd; background-color: #f9f9f9; }
+    .axis-label { font-size: 14px; font-weight: bold; }
+    .title { font-size: 16px; font-weight: bold; }
+    .line-segment { stroke: #e74c3c; stroke-width: 2; stroke-dasharray: 4,4; }
+    .curve { stroke: #3498db; stroke-width: 3; fill: none; }
+</style>
+</head>
+<body>
+<div style="text-align:center; margin-bottom:10px;"><h3>凸函数 vs. 非凸函数的形状 (修正版)</h3></div>
+<div class="container">
+    <div class="plot">
+        <svg width="350" height="300" viewBox="0 0 350 300">
+            <text x="175" y="30" text-anchor="middle" class="title">凸函数 (碗形)</text>
+            <line x1="20" y1="250" x2="330" y2="250" stroke="black"/><line x1="175" y1="50" x2="175" y2="250" stroke="black"/>
+            
+            <path d="M 55 100 Q 175 250 295 100" class="curve" />
+
+            <circle cx="85" cy="150" r="5" fill="#e74c3c"/>
+            <circle cx="265" cy="150" r="5" fill="#e74c3c"/>
+            <line x1="85" y1="150" x2="265" y2="150" class="line-segment" />
+
+            <text x="175" y="230" font-size="12px">唯一的全局最低点</text>
+            <path d="M 175 245 L 175 210" stroke="black" marker-end="url(#arrow)"/>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+        </svg>
+        <p><b>特点：</b>只有一个最低点。连接曲线上任意两点的直线段，永远在曲线的<b>上方</b>。</p>
+    </div>
+    <div class="plot">
+        <svg width="350" height="300" viewBox="0 0 350 300">
+            <text x="175" y="30" text-anchor="middle" class="title">非凸函数 (山脉形)</text>
+            <line x1="20" y1="250" x2="330" y2="250" stroke="black"/><line x1="175" y1="50" x2="175" y2="250" stroke="black"/>
+            
+            <path d="M 50 200 C 100 100, 150 100, 200 200 S 250 300, 300 200" class="curve" />
+            
+            <text x="125" y="130" font-size="12px">局部最低点</g>
+            <text x="275" y="220" font-size="12px">全局最低点</g>
+        </svg>
+        <p><b>特点：</b>有多个“坑”（局部最低点），不保证能找到全局最优解。</p>
+    </div>
+</div>
+</body>
+</html>
